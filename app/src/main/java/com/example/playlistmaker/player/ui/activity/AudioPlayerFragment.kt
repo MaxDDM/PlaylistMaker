@@ -9,6 +9,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -16,6 +17,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.example.playlistmaker.R
+import com.example.playlistmaker.main.ui.view_model.FavouritesViewModel
 import com.example.playlistmaker.player.ui.view_model.PlayerViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
@@ -31,9 +33,11 @@ class AudioPlayerFragment() : Fragment() {
     }
     private var url = ""
     private var jsonTrack: String? = ""
-    private val viewModel: PlayerViewModel by viewModel {
+    private val playerViewModel: PlayerViewModel by viewModel {
         parametersOf(jsonTrack)
     }
+
+    private val favouritesViewModel: FavouritesViewModel by viewModel()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_audio_player, container, false)
@@ -46,6 +50,7 @@ class AudioPlayerFragment() : Fragment() {
         playButton.isEnabled = false
 
         val backButton = view.findViewById<ImageButton>(R.id.backFromAudioPlayerActivityButton)
+        val likeButton = view.findViewById<ImageButton>(R.id.likeButton)
         val header = view.findViewById<TextView>(R.id.header)
         val group = view.findViewById<TextView>(R.id.group)
         val lengthTime = view.findViewById<TextView>(R.id.lengthTime)
@@ -62,7 +67,7 @@ class AudioPlayerFragment() : Fragment() {
 
         jsonTrack = arguments?.getString(ARGS).orEmpty()
 
-        viewModel.observeTrack().observe(viewLifecycleOwner) {
+        playerViewModel.observeTrack().observe(viewLifecycleOwner) {
             url = it.previewUrl
 
             if (it.collectionName.isNullOrEmpty()) {
@@ -87,13 +92,35 @@ class AudioPlayerFragment() : Fragment() {
 
             Glide.with(this).load(it.artworkUrl100.replaceAfterLast('/',"512x512bb.jpg")).placeholder(
                 R.drawable.ic_audio_placeholder).into(cover)
+
+            val track = it
+
+            favouritesViewModel.getTrackById(track.trackId).observe(viewLifecycleOwner) { data ->
+                if (data == null) {
+                    likeButton.setImageResource(R.drawable.ic_like)
+                } else {
+                    likeButton.setImageResource(R.drawable.ic_like_pressed)
+                }
+            }
+
+            likeButton.setOnClickListener {
+                favouritesViewModel.getTrackById(track.trackId).observe(viewLifecycleOwner) { data ->
+                    if (data == null) {
+                        favouritesViewModel.insertNewTrack(track)
+                        likeButton.setImageResource(R.drawable.ic_like_pressed)
+                    } else {
+                        favouritesViewModel.deleteTrack(track)
+                        likeButton.setImageResource(R.drawable.ic_like)
+                    }
+                }
+            }
         }
 
-        viewModel.observeProgressTime().observe(viewLifecycleOwner) {
+        playerViewModel.observeProgressTime().observe(viewLifecycleOwner) {
             time.text = it
         }
 
-        viewModel.observePlayerState().observe(viewLifecycleOwner) {
+        playerViewModel.observePlayerState().observe(viewLifecycleOwner) {
             if(it == PlayerViewModel.STATE_PLAYING) {
                 playButton.setImageResource(R.drawable.ic_pause)
             } else {
@@ -104,12 +131,12 @@ class AudioPlayerFragment() : Fragment() {
         }
 
         playButton.setOnClickListener {
-            viewModel.onPlayButtonClicked()
+            playerViewModel.onPlayButtonClicked()
         }
     }
 
     override fun onPause() {
         super.onPause()
-        viewModel.onPause()
+        playerViewModel.onPause()
     }
 }
