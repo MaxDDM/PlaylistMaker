@@ -47,8 +47,7 @@ class FavouritesFragment : Fragment() {
         recyclerView.adapter = trackAdapter
 
         viewModel.tracks.observe(viewLifecycleOwner) {
-            trackAdapter.updateTracks(it)
-            Log.d("FavouritesFragment", "Получено треков: ${it.size}")
+            trackAdapter.updateTracks(it as List<Track>)
 
             if (it.isEmpty()) {
                 recyclerView.visibility = View.GONE

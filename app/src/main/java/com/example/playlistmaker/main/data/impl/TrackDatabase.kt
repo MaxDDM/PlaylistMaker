@@ -8,7 +8,7 @@ import com.example.playlistmaker.search.domain.models.Track
 @Database(
     version = 1,
     entities = [
-        Track::class
+        TrackEntity::class
     ]
 )
 abstract class TrackDatabase : RoomDatabase() {

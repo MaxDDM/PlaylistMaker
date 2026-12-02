@@ -10,7 +10,7 @@ class TracksInteractorImpl(val repository: TracksRepository) : TracksInteractor 
         repository.insertNewTrack(track)
     }
 
-    override fun getTracks(): Flow<List<Track>> {
+    override fun getTracks(): Flow<List<Track?>> {
         return repository.getTracks()
     }
 

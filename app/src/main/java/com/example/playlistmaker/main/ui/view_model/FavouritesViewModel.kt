@@ -11,7 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class FavouritesViewModel(val interactor: TracksInteractor) : ViewModel() {
-    val tracks: LiveData<List<Track>> =
+    val tracks: LiveData<List<Track?>> =
         interactor.getTracks().asLiveData()
 
     fun insertNewTrack(track: Track) {

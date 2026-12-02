@@ -5,20 +5,21 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.example.playlistmaker.main.data.impl.TrackEntity
 import com.example.playlistmaker.search.domain.models.Track
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TracksDAO {
-    @Insert(entity = Track::class, onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertNewTrack(track: Track)
+    @Insert(entity = TrackEntity::class, onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertNewTrack(track: TrackEntity)
 
-    @Query("SELECT * FROM track_table")
-    fun getTracks(): Flow<List<Track>>
+    @Query("SELECT * FROM track_table ORDER BY rowid DESC")
+    fun getTracks(): Flow<List<TrackEntity>>
 
-    @Delete(entity = Track::class)
-    suspend fun deleteTrack(track: Track)
+    @Delete(entity = TrackEntity::class)
+    suspend fun deleteTrack(track: TrackEntity)
 
     @Query("SELECT * FROM track_table WHERE trackId = :id")
-    suspend fun getTrackById(id: String): Track?
+    suspend fun getTrackById(id: String): TrackEntity?
 }
