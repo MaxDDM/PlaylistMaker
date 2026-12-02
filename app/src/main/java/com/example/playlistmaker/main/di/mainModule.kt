@@ -7,6 +7,14 @@ import com.example.playlistmaker.main.domain.impl.SearchHistoryInteractorImpl
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import android.content.Context
+import androidx.room.Room
+import com.example.playlistmaker.main.data.TracksClient
+import com.example.playlistmaker.main.data.impl.TrackDatabase
+import com.example.playlistmaker.main.data.impl.TracksClientImpl
+import com.example.playlistmaker.main.data.impl.TracksRepositoryImpl
+import com.example.playlistmaker.main.domain.api.interactors.TracksInteractor
+import com.example.playlistmaker.main.domain.api.repositories.TracksRepository
+import com.example.playlistmaker.main.domain.impl.TracksInteractorImpl
 import com.example.playlistmaker.main.ui.view_model.FavouritesViewModel
 import com.example.playlistmaker.main.ui.view_model.HistoryViewModel
 import com.example.playlistmaker.main.ui.view_model.PlaylistsViewModel
@@ -32,7 +40,7 @@ val mainModule = module {
     }
 
     viewModel {
-        FavouritesViewModel()
+        FavouritesViewModel(get())
     }
 
     viewModel {
@@ -42,4 +50,20 @@ val mainModule = module {
     factory (named("searchHistoryStorage")) {
         PrefsStorageClient<MutableList<Track>>("search_history", androidContext(), "search_history", object : TypeToken<MutableList<Track>>() {}.type, get())
     } bind StorageClient::class
+
+    single {
+        Room.databaseBuilder(androidContext(), TrackDatabase::class.java, "database.db").build()
+    }
+
+    factory {
+        TracksClientImpl(androidContext(), get())
+    } bind TracksClient::class
+
+    factory {
+        TracksRepositoryImpl(get())
+    } bind TracksRepository::class
+
+    factory {
+        TracksInteractorImpl(get())
+    } bind TracksInteractor::class
 }

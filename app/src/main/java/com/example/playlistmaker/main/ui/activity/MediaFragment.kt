@@ -4,15 +4,24 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageButton
-import androidx.activity.enableEdgeToEdge
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.RecyclerView
 import com.example.playlistmaker.R
 import com.example.playlistmaker.main.ui.common.adapter.MediaViewPagerAdapter
+import com.example.playlistmaker.main.ui.view_model.FavouritesViewModel
+import com.example.playlistmaker.player.ui.activity.AudioPlayerFragment
+import com.example.playlistmaker.search.domain.models.Track
+import com.example.playlistmaker.search.ui.common.adapter.track_adapter.TrackAdapter
 import com.google.android.material.tabs.TabLayoutMediator
+import com.google.gson.Gson
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MediaFragment : Fragment() {
     private lateinit var tabMediator: TabLayoutMediator
