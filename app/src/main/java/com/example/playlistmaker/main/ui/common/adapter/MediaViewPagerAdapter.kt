@@ -10,8 +10,8 @@ import com.example.playlistmaker.main.ui.fragment.PlaylistsFragment
 class MediaViewPagerAdapter(fragmentManager: FragmentManager, lifecycle: Lifecycle) : FragmentStateAdapter(fragmentManager, lifecycle) {
     override fun createFragment(position: Int): Fragment {
         return when(position) {
-            0 -> FavouritesFragment.newInstance()
-            else -> PlaylistsFragment.newInstance()
+            0 -> FavouritesFragment()
+            else -> PlaylistsFragment()
         }
     }
 
