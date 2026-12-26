@@ -7,4 +7,5 @@
     <color name="gray">#AEAFB4</color>
     <color name="light_gray">#E6E8EB</color>
     <color name="light_blue">#9FBBF3</color>
+    <color name="stroke_color">#AEAFB4</color>
 </resources>

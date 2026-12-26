@@ -18,7 +18,11 @@
         android:id="@+id/audioPlayerFragment"
         android:name="com.example.playlistmaker.player.ui.activity.AudioPlayerFragment"
         android:label="AudioPlayerFragment"
-        tools:layout="@layout/fragment_audio_player"/>
+        tools:layout="@layout/fragment_audio_player">
+        <action
+            android:id="@+id/action_audioPlayerFragment_to_addSongToPlaylistDialog"
+            app:destination="@id/addSongToPlaylistDialog" />
+    </fragment>
     <fragment
         android:id="@+id/mediaFragment"
         android:name="com.example.playlistmaker.main.ui.activity.MediaFragment"
@@ -27,10 +31,27 @@
         <action
             android:id="@+id/action_mediaFragment_to_audioPlayerFragment"
             app:destination="@id/audioPlayerFragment" />
+        <action
+            android:id="@+id/action_mediaFragment_to_addPlaylistFragment"
+            app:destination="@id/addPlaylistFragment" />
     </fragment>
     <fragment
         android:id="@+id/settingsFragment"
         android:name="com.example.playlistmaker.settings.ui.activity.SettingsFragment"
         android:label="SettingsFragment"
         tools:layout="@layout/fragment_settings"/>
+    <fragment
+        android:id="@+id/addPlaylistFragment"
+        android:name="com.example.playlistmaker.main.ui.fragment.AddPlaylistFragment"
+        android:label="AddPlaylistFragment"
+        tools:layout="@layout/fragment_add_playlist"/>
+    <dialog
+        android:id="@+id/addSongToPlaylistDialog"
+        android:name="com.example.playlistmaker.main.ui.fragment.AddSongToPlaylistDialog"
+        android:label="addSongToPlaylistDialog"
+        tools:layout="@layout/add_song_to_playlist_bottom_sheet_layout">
+        <action
+            android:id="@+id/action_addSongToPlaylistDialog_to_addPlaylistFragment"
+            app:destination="@id/addPlaylistFragment" />
+    </dialog>
 </navigation>

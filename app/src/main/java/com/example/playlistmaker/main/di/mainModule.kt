@@ -6,17 +6,30 @@ import com.example.playlistmaker.main.domain.api.repositories.SearchHistoryRepos
 import com.example.playlistmaker.main.domain.impl.SearchHistoryInteractorImpl
 import org.koin.dsl.bind
 import org.koin.dsl.module
-import android.content.Context
 import androidx.room.Room
+import com.example.playlistmaker.main.data.PicturesClient
+import com.example.playlistmaker.main.data.PlaylistsClient
 import com.example.playlistmaker.main.data.TracksClient
+import com.example.playlistmaker.main.data.impl.PicturesClientImpl
+import com.example.playlistmaker.main.data.impl.PicturesRepositoryImpl
+import com.example.playlistmaker.main.data.impl.PlaylistsClientImpl
+import com.example.playlistmaker.main.data.impl.PlaylistsDatabase
+import com.example.playlistmaker.main.data.impl.PlaylistsRepositoryImpl
 import com.example.playlistmaker.main.data.impl.TrackDatabase
 import com.example.playlistmaker.main.data.impl.TracksClientImpl
 import com.example.playlistmaker.main.data.impl.TracksRepositoryImpl
+import com.example.playlistmaker.main.domain.api.interactors.PicturesInteractor
+import com.example.playlistmaker.main.domain.api.interactors.PlaylistsInteractor
 import com.example.playlistmaker.main.domain.api.interactors.TracksInteractor
+import com.example.playlistmaker.main.domain.api.repositories.PicturesRepository
+import com.example.playlistmaker.main.domain.api.repositories.PlaylistsRepository
 import com.example.playlistmaker.main.domain.api.repositories.TracksRepository
+import com.example.playlistmaker.main.domain.impl.PicturesInteractorImpl
+import com.example.playlistmaker.main.domain.impl.PlaylistsInteractorImpl
 import com.example.playlistmaker.main.domain.impl.TracksInteractorImpl
 import com.example.playlistmaker.main.ui.view_model.FavouritesViewModel
 import com.example.playlistmaker.main.ui.view_model.HistoryViewModel
+import com.example.playlistmaker.main.ui.view_model.PicturesViewModel
 import com.example.playlistmaker.main.ui.view_model.PlaylistsViewModel
 import com.example.playlistmaker.search.domain.models.Track
 import com.example.playlistmaker.settings.data.StorageClient
@@ -44,7 +57,11 @@ val mainModule = module {
     }
 
     viewModel {
-        PlaylistsViewModel()
+        PicturesViewModel(get())
+    }
+
+    viewModel {
+        PlaylistsViewModel(get())
     }
 
     factory (named("searchHistoryStorage")) {
@@ -55,8 +72,12 @@ val mainModule = module {
         Room.databaseBuilder(androidContext(), TrackDatabase::class.java, "database.db").build()
     }
 
+    single {
+        Room.databaseBuilder(androidContext(), PlaylistsDatabase::class.java, "database1.db").build()
+    }
+
     factory {
-        TracksClientImpl(androidContext(), get())
+        TracksClientImpl(get())
     } bind TracksClient::class
 
     factory {
@@ -66,4 +87,28 @@ val mainModule = module {
     factory {
         TracksInteractorImpl(get())
     } bind TracksInteractor::class
+
+    factory {
+        PlaylistsClientImpl(get())
+    } bind PlaylistsClient::class
+
+    factory {
+        PlaylistsRepositoryImpl(get())
+    } bind PlaylistsRepository::class
+
+    factory {
+        PlaylistsInteractorImpl(get())
+    } bind PlaylistsInteractor::class
+
+    factory {
+        PicturesClientImpl(androidContext())
+    } bind PicturesClient::class
+
+    factory {
+        PicturesRepositoryImpl(get())
+    } bind PicturesRepository::class
+
+    factory {
+        PicturesInteractorImpl(get())
+    } bind PicturesInteractor::class
 }

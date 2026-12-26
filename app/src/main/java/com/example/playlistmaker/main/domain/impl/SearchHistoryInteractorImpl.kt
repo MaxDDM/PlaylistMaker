@@ -28,8 +28,6 @@ class SearchHistoryInteractorImpl(private val repository: SearchHistoryRepositor
         } else {
             repository.changeHistory(mutableListOf(track))
         }
-
-
     }
 
     override fun getTracks(): MutableList<Track>? {

@@ -1,6 +1,54 @@
 package com.example.playlistmaker.main.ui.view_model
 
+import android.net.Uri
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.asLiveData
+import androidx.lifecycle.liveData
+import androidx.lifecycle.viewModelScope
+import com.example.playlistmaker.main.data.impl.PlaylistsEntity
+import com.example.playlistmaker.main.data.impl.TrackEntity
+import com.example.playlistmaker.main.domain.api.interactors.PlaylistsInteractor
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 
-class PlaylistsViewModel : ViewModel() {
+class PlaylistsViewModel(val interactor: PlaylistsInteractor) : ViewModel() {
+
+    val playlists: LiveData<List<PlaylistsEntity>> = interactor.getPlaylists().asLiveData()
+
+    fun insertNewPlaylist(playlist: PlaylistsEntity) = liveData(Dispatchers.IO) {
+        interactor.insertNewPlaylist(playlist)
+        emit(true)
+    }
+
+    fun deletePlaylist(playlist: PlaylistsEntity) {
+        viewModelScope.launch(Dispatchers.IO) {
+            interactor.deletePlaylist(playlist)
+        }
+    }
+
+    fun getPlaylistById(playlistId: Int) = liveData(Dispatchers.IO) {
+        emit(interactor.getPlaylistById(playlistId))
+    }
+
+    fun addTrackToPlaylist(playlistId: Int, track: TrackEntity) {
+        viewModelScope.launch(Dispatchers.IO) {
+            interactor.addTrackToPlaylist(playlistId, track)
+        }
+    }
+
+    fun removeTrackFromPlaylist(playlistId: Int, trackId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            interactor.removeTrackFromPlaylist(playlistId, trackId)
+        }
+    }
+
+    fun getPlaylistsCount() = liveData(Dispatchers.IO) {
+        emit(interactor.getPlaylistsCount())
+    }
+
+    fun isTrackInPlaylist(playlistId: Int, trackId: String) = liveData {
+        emit(interactor.isTrackInPlaylist(playlistId, trackId))
+    }
 }

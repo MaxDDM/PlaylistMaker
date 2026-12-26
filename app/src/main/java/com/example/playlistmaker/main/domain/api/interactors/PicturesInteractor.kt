@@ -1,0 +1,12 @@
+package com.example.playlistmaker.main.domain.api.interactors
+
+import android.net.Uri
+import kotlinx.coroutines.flow.Flow
+
+interface PicturesInteractor {
+    suspend fun storePicture(uri: Uri?)
+    fun getPictures(): Flow<List<Uri?>>
+    suspend fun deletePicture(name: String)
+    suspend fun getPicture(fileName: String): Uri?
+    suspend fun getSavedImagesCount(): Int
+}

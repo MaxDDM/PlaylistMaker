@@ -51,6 +51,7 @@ class AudioPlayerFragment() : Fragment() {
 
         val backButton = view.findViewById<ImageButton>(R.id.backFromAudioPlayerActivityButton)
         val likeButton = view.findViewById<ImageButton>(R.id.likeButton)
+        val albumButton = view.findViewById<ImageButton>(R.id.albumButton)
         val header = view.findViewById<TextView>(R.id.header)
         val group = view.findViewById<TextView>(R.id.group)
         val lengthTime = view.findViewById<TextView>(R.id.lengthTime)
@@ -64,6 +65,10 @@ class AudioPlayerFragment() : Fragment() {
         val time = view.findViewById<TextView>(R.id.time)
 
         backButton.setOnClickListener { findNavController().navigateUp() }
+
+        albumButton.setOnClickListener {
+            findNavController().navigate(R.id.action_audioPlayerFragment_to_addSongToPlaylistDialog, bundleOf("TRACK" to jsonTrack))
+        }
 
         jsonTrack = arguments?.getString(ARGS).orEmpty()
 
