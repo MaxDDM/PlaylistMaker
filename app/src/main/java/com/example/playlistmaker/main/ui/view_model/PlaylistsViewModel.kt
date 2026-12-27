@@ -1,28 +1,26 @@
 package com.example.playlistmaker.main.ui.view_model
 
-import android.net.Uri
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.liveData
 import androidx.lifecycle.viewModelScope
-import com.example.playlistmaker.main.data.impl.PlaylistsEntity
-import com.example.playlistmaker.main.data.impl.TrackEntity
 import com.example.playlistmaker.main.domain.api.interactors.PlaylistsInteractor
+import com.example.playlistmaker.main.domain.models.Playlist
+import com.example.playlistmaker.search.domain.models.Track
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 class PlaylistsViewModel(val interactor: PlaylistsInteractor) : ViewModel() {
 
-    val playlists: LiveData<List<PlaylistsEntity>> = interactor.getPlaylists().asLiveData()
+    val playlists: LiveData<List<Playlist>> = interactor.getPlaylists().asLiveData()
 
-    fun insertNewPlaylist(playlist: PlaylistsEntity) = liveData(Dispatchers.IO) {
+    fun insertNewPlaylist(playlist: Playlist) = liveData(Dispatchers.IO) {
         interactor.insertNewPlaylist(playlist)
         emit(true)
     }
 
-    fun deletePlaylist(playlist: PlaylistsEntity) {
+    fun deletePlaylist(playlist: Playlist) {
         viewModelScope.launch(Dispatchers.IO) {
             interactor.deletePlaylist(playlist)
         }
@@ -32,7 +30,7 @@ class PlaylistsViewModel(val interactor: PlaylistsInteractor) : ViewModel() {
         emit(interactor.getPlaylistById(playlistId))
     }
 
-    fun addTrackToPlaylist(playlistId: Int, track: TrackEntity) {
+    fun addTrackToPlaylist(playlistId: Int, track: Track) {
         viewModelScope.launch(Dispatchers.IO) {
             interactor.addTrackToPlaylist(playlistId, track)
         }

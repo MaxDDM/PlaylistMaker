@@ -20,6 +20,7 @@ import com.example.playlistmaker.R
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.activity.OnBackPressedCallback
 import com.example.playlistmaker.main.data.impl.PlaylistsEntity
+import com.example.playlistmaker.main.domain.models.Playlist
 import com.example.playlistmaker.main.ui.view_model.PicturesViewModel
 import com.example.playlistmaker.main.ui.view_model.PlaylistsViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -118,7 +119,13 @@ class AddPlaylistFragment : Fragment() {
                 picturesViewModel.storePicture(null)
             }
 
-            playlistsViewModel.insertNewPlaylist(PlaylistsEntity(0, nameEditText.text.toString(), listOf())).observe(viewLifecycleOwner) { flag ->
+            playlistsViewModel.insertNewPlaylist(
+                Playlist(
+                    0,
+                    nameEditText.text.toString(),
+                    0
+                )
+            ).observe(viewLifecycleOwner) { flag ->
                 if (flag) {
                     findNavController().navigateUp()
                 }

@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.playlistmaker.R
 import com.example.playlistmaker.main.data.impl.PlaylistsEntity
+import com.example.playlistmaker.main.domain.models.Playlist
 import com.example.playlistmaker.main.ui.common.adapter.playlists_recycler_view.PlaylistForRecyclerView
 import com.example.playlistmaker.main.ui.common.adapter.playlists_recycler_view.PlaylistsAdapter
 import com.example.playlistmaker.main.ui.view_model.PicturesViewModel
@@ -48,8 +49,8 @@ class PlaylistsFragment : Fragment() {
 
         recyclerView.layoutManager = GridLayoutManager(requireContext(), spanCount)
 
-        val combinedData = MediatorLiveData<Pair<List<PlaylistsEntity>?, List<Uri?>?>>().apply {
-            var lastPlaylists: List<PlaylistsEntity>? = null
+        val combinedData = MediatorLiveData<Pair<List<Playlist>?, List<Uri?>?>>().apply {
+            var lastPlaylists: List<Playlist>? = null
             var lastPictures: List<Uri?>? = null
 
             addSource(playlistsViewModel.playlists) { playlists ->
@@ -66,6 +67,7 @@ class PlaylistsFragment : Fragment() {
         combinedData.observe(viewLifecycleOwner) { (playlists, pictures) ->
             if (playlists == null || pictures == null) return@observe
 
+            val pictures1 = pictures.reversed()
             if (playlists.isNotEmpty()) {
                 recyclerView.visibility = View.VISIBLE
                 noPlaylistsPic.visibility = View.GONE
@@ -74,9 +76,9 @@ class PlaylistsFragment : Fragment() {
                 val playlistsList = playlists.mapIndexed { index, playlist ->
                     PlaylistForRecyclerView(
                         playlist.playlistId,
-                        pictures.getOrNull(index),
+                        pictures1.getOrNull(index),
                         playlist.name,
-                        playlist.tracks.size
+                        playlist.tracksCount
                     )
                 }
                 recyclerView.adapter = PlaylistsAdapter(playlistsList, R.layout.playlist_view) { clickedPlaylist ->
@@ -115,5 +117,10 @@ class PlaylistsFragment : Fragment() {
         addPlaylistBtn.setOnClickListener {
             findNavController().navigate(R.id.action_mediaFragment_to_addPlaylistFragment)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        picturesViewModel.updatePictures()
     }
 }

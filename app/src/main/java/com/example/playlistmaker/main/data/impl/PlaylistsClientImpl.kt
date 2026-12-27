@@ -4,35 +4,49 @@ import com.example.playlistmaker.main.data.PlaylistsClient
 import kotlinx.coroutines.flow.Flow
 
 class PlaylistsClientImpl(val database: PlaylistsDatabase) : PlaylistsClient {
+    private val dao = database.getPlaylistsTracksDao()
+
     override suspend fun insertNewPlaylist(playlist: PlaylistsEntity) {
-        database.getPlaylistsTracksDao().insertNewPlaylist(playlist)
+        dao.insertNewPlaylist(playlist)
     }
 
     override fun getPlaylists(): Flow<List<PlaylistsEntity>> {
-        return database.getPlaylistsTracksDao().getPlaylists()
+        return dao.getPlaylists()
     }
 
     override suspend fun deletePlaylist(playlist: PlaylistsEntity) {
-        database.getPlaylistsTracksDao().deletePlaylist(playlist)
+        dao.deletePlaylist(playlist)
     }
 
     override suspend fun getPlaylistById(playlistId: Int): PlaylistsEntity? {
-        return database.getPlaylistsTracksDao().getPlaylistById(playlistId)
-    }
-
-    override suspend fun addTrackToPlaylist(playlistId: Int, track: TrackEntity) {
-        database.getPlaylistsTracksDao().addTrackToPlaylist(playlistId, track)
-    }
-
-    override suspend fun removeTrackFromPlaylist(playlistId: Int, trackId: String) {
-        database.getPlaylistsTracksDao().removeTrackFromPlaylist(playlistId, trackId)
+        return dao.getPlaylistById(playlistId)
     }
 
     override suspend fun getPlaylistsCount(): Int {
-        return database.getPlaylistsTracksDao().getPlaylistsCount()
+        return dao.getPlaylistsCount()
+    }
+
+    override suspend fun updateTracksCount(playlistId: Int, count: Int) {
+        dao.updateTracksCount(playlistId, count)
+    }
+
+    override suspend fun insertTrackToPlaylistTable(track: PlaylistTrackEntity): Long {
+        return dao.insertTrackToPlaylistTable(track)
+    }
+
+    override suspend fun deleteTrackFromPlaylistTable(playlistId: Int, trackId: String): Int {
+        return dao.deleteTrackFromPlaylistTable(playlistId, trackId)
+    }
+
+    override fun getTracksForPlaylist(playlistId: Int): Flow<List<PlaylistTrackEntity>> {
+        return dao.getTracksForPlaylist(playlistId)
+    }
+
+    override suspend fun getTracksCountInPlaylist(playlistId: Int): Int {
+        return dao.getTracksCountInPlaylist(playlistId)
     }
 
     override suspend fun isTrackInPlaylist(playlistId: Int, trackId: String): Boolean {
-        return database.getPlaylistsTracksDao().isTrackInPlaylist(playlistId, trackId)
+        return dao.isTrackInPlaylist(playlistId, trackId)
     }
 }

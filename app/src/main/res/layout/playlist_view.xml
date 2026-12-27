@@ -1,43 +1,52 @@
-<?xml version="1.0" encoding="utf-8"?>
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="196dp"
+    android:layout_height="wrap_content"
     android:background="@null"
-    card_view:cardElevation="0dp">
+    app:cardElevation="0dp">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/ActivityBackgroundColor"
-        android:orientation="vertical">
+        android:background="?attr/ActivityBackgroundColor">
 
         <ImageView
             android:id="@+id/playlist_pic"
-            android:layout_width="match_parent"
-            android:layout_height="160dp"
-            android:scaleType="fitXY"
-            android:background="@drawable/playlist_shape" />
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@drawable/playlist_shape"
+            android:scaleType="centerCrop"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/playlistName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:layout_width="match_parent"
-            android:layout_height="16dp"
+            android:fontFamily="@font/ys_display_medium"
+            android:gravity="start"
             android:textColor="?attr/TextViewActivityColor"
             android:textSize="12sp"
-            android:fontFamily="@font/ys_display_medium"
-            android:gravity="start"/>
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/playlist_pic" />
 
         <TextView
             android:id="@+id/tracksCount"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:layout_width="match_parent"
-            android:layout_height="16dp"
+            android:fontFamily="@font/ys_display_medium"
+            android:gravity="start"
             android:textColor="?attr/TextViewActivityColor"
             android:textSize="12sp"
-            android:fontFamily="@font/ys_display_medium"
-            android:gravity="start"/>
-    </LinearLayout>
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/playlistName" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.cardview.widget.CardView>

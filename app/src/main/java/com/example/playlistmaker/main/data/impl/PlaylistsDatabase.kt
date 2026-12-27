@@ -6,12 +6,10 @@ import androidx.room.TypeConverters
 import com.example.playlistmaker.main.data.PlaylistsDAO
 
 @Database(
-    version = 3,
-    entities = [
-        PlaylistsEntity::class
-    ]
+    entities = [PlaylistsEntity::class, PlaylistTrackEntity::class],
+    version = 4,
+    exportSchema = false
 )
-@TypeConverters(TrackListConverter::class)
 abstract class PlaylistsDatabase : RoomDatabase() {
     abstract fun getPlaylistsTracksDao(): PlaylistsDAO
 }
