@@ -6,7 +6,7 @@ import com.example.playlistmaker.main.data.TracksClient
 import com.example.playlistmaker.search.domain.models.Track
 import kotlinx.coroutines.flow.Flow
 
-class TracksClientImpl(val context: Context, val database: TrackDatabase) : TracksClient {
+class TracksClientImpl(val database: TrackDatabase) : TracksClient {
 
     override suspend fun storeTrack(data: TrackEntity) {
         database.getTracksDao().insertNewTrack(data)

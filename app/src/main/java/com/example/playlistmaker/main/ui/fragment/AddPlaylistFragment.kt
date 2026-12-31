@@ -1,0 +1,147 @@
+package com.example.playlistmaker.main.ui.fragment
+
+import android.content.ContentResolver
+import android.net.Uri
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.widget.doAfterTextChanged
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
+import com.example.playlistmaker.R
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.activity.OnBackPressedCallback
+import com.example.playlistmaker.main.data.impl.PlaylistsEntity
+import com.example.playlistmaker.main.domain.models.Playlist
+import com.example.playlistmaker.main.ui.view_model.PicturesViewModel
+import com.example.playlistmaker.main.ui.view_model.PlaylistsViewModel
+import org.koin.androidx.viewmodel.ext.android.viewModel
+
+class AddPlaylistFragment : Fragment() {
+
+    private val picturesViewModel: PicturesViewModel by viewModel()
+
+    private val playlistsViewModel: PlaylistsViewModel by viewModel()
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
+                              savedInstanceState: Bundle?): View? {
+        return inflater.inflate(R.layout.fragment_add_playlist, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val nameInputLayout = view.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.nameInputLayout)
+        val nameEditText = view.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.nameEditText)
+        val descrInputLayout = view.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.descrInputLayout)
+        val descrEditText = view.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.descrEditText)
+        val addPhotoBtn = view.findViewById<ImageButton>(R.id.add_photo_btn)
+        val backBtn = view.findViewById<ImageButton>(R.id.backBtn)
+        val createBtn = view.findViewById<Button>(R.id.create_playlist_btn)
+
+        nameEditText.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus) {
+                nameInputLayout.hintTextColor = android.content.res.ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(nameInputLayout, R.attr.TextSingerColor))
+            } else if(nameEditText.text.isNullOrEmpty()) {
+                nameInputLayout.defaultHintTextColor = android.content.res.ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(nameInputLayout, R.attr.TextViewActivityColor))
+            } else {
+                nameInputLayout.defaultHintTextColor = android.content.res.ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(nameInputLayout, R.attr.TextSingerColor))
+            }
+        }
+
+        nameEditText.doAfterTextChanged {
+            if (!nameEditText.text.isNullOrEmpty()) {
+                createBtn.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.blue)
+                createBtn.isClickable = true
+            } else {
+                createBtn.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.gray)
+                createBtn.isClickable = false
+            }
+        }
+
+        descrEditText.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus) {
+                descrInputLayout.hintTextColor = android.content.res.ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(nameInputLayout, R.attr.TextSingerColor))
+            } else if(nameEditText.text.isNullOrEmpty()) {
+                descrInputLayout.defaultHintTextColor = android.content.res.ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(nameInputLayout, R.attr.TextViewActivityColor))
+            } else {
+                descrInputLayout.defaultHintTextColor = android.content.res.ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(nameInputLayout, R.attr.TextSingerColor))
+            }
+        }
+
+        val pickMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) {
+                addPhotoBtn.scaleType = ImageView.ScaleType.FIT_XY
+                addPhotoBtn?.setImageURI(uri)
+                addPhotoBtn.tag = uri
+            } else {
+                Toast.makeText(requireContext(), "Не удалось установить фото", Toast.LENGTH_LONG).show()
+            }
+        }
+
+        addPhotoBtn.setOnClickListener {
+            pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+
+        backBtn.setOnClickListener {
+            if (nameEditText.text.isNullOrEmpty() && descrEditText.text.isNullOrEmpty() && addPhotoBtn.tag == null) {
+                findNavController().navigateUp()
+            } else {
+                invokeDialog()
+            }
+        }
+
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    if (nameEditText.text.isNullOrEmpty() && descrEditText.text.isNullOrEmpty() && addPhotoBtn.tag == null) {
+                        findNavController().navigateUp()
+                    } else {
+                        invokeDialog()
+                    }
+                }
+            }
+        )
+
+        createBtn.setOnClickListener {
+            if (addPhotoBtn.tag != null) {
+                picturesViewModel.storePicture(addPhotoBtn.tag as Uri)
+            } else {
+                picturesViewModel.storePicture(null)
+            }
+
+            playlistsViewModel.insertNewPlaylist(
+                Playlist(
+                    0,
+                    nameEditText.text.toString(),
+                    0
+                )
+            ).observe(viewLifecycleOwner) { flag ->
+                if (flag) {
+                    findNavController().navigateUp()
+                }
+            }
+        }
+    }
+
+    private fun invokeDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Завершить создание плейлиста?")
+            .setMessage("Все несохраненные данные будут потеряны")
+            .setNeutralButton("Отмена") { dialog, which -> }
+            .setPositiveButton("Завершить") { dialog, which ->
+                findNavController().navigateUp()
+            }
+            .show()
+
+    }
+}
