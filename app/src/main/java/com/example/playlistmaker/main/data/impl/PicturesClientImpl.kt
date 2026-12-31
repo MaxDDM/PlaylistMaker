@@ -35,6 +35,35 @@ class PicturesClientImpl(val context: Context) : PicturesClient {
         }
     }
 
+    override suspend fun replacePicture(fileName: String, newUri: Uri?) {
+        val storageDir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: return
+        if (!storageDir.exists()) {
+            storageDir.mkdirs()
+        }
+        val destinationFile = File(storageDir, fileName)
+
+        if (destinationFile.exists()) {
+            destinationFile.delete()
+        }
+        writeUriToFile(newUri, destinationFile)
+    }
+
+    private fun writeUriToFile(uri: Uri?, destinationFile: File) {
+        try {
+            if (uri == null) {
+                destinationFile.createNewFile()
+            } else {
+                context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                    FileOutputStream(destinationFile).use { outputStream ->
+                        inputStream.copyTo(outputStream)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
     override fun getPictures() = flow {
         val storageDir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
             ?: return@flow

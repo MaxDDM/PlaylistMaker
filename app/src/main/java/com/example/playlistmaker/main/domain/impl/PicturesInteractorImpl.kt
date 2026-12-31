@@ -27,4 +27,8 @@ class PicturesInteractorImpl(val repository: PicturesRepository) : PicturesInter
     override suspend fun getSavedImagesCount(): Int {
         return repository.getSavedImagesCount()
     }
+
+    override suspend fun replacePicture(fileName: String, newUri: Uri?) {
+        repository.replacePicture(fileName, newUri)
+    }
 }

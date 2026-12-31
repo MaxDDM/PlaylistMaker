@@ -7,7 +7,7 @@ import com.example.playlistmaker.main.data.PlaylistsDAO
 
 @Database(
     entities = [PlaylistsEntity::class, PlaylistTrackEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class PlaylistsDatabase : RoomDatabase() {

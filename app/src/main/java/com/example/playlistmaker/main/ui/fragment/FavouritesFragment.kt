@@ -24,11 +24,11 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class FavouritesFragment : Fragment() {
     private val viewModel: FavouritesViewModel by viewModel()
-    private var trackAdapter = TrackAdapter(listOf()) { track ->
+    private var trackAdapter = TrackAdapter(listOf(), onItemClick =  { track ->
         if (clickDebounce()) {
             goToAudioPlayer(track)
         }
-    }
+    })
 
     private var isClickAllowed = true
     private var clickJob: Job? = null

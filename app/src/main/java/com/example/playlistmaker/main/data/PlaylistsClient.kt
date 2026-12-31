@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface PlaylistsClient {
     suspend fun insertNewPlaylist(playlist: PlaylistsEntity)
+    suspend fun updatePlaylist(playlist: PlaylistsEntity)
     fun getPlaylists(): Flow<List<PlaylistsEntity>>
     suspend fun deletePlaylist(playlist: PlaylistsEntity)
     suspend fun getPlaylistById(playlistId: Int): PlaylistsEntity?

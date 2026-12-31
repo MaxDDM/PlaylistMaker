@@ -34,6 +34,9 @@
         <action
             android:id="@+id/action_mediaFragment_to_addPlaylistFragment"
             app:destination="@id/addPlaylistFragment" />
+        <action
+            android:id="@+id/action_mediaFragment_to_playlistFragment"
+            app:destination="@id/playlistFragment" />
     </fragment>
     <fragment
         android:id="@+id/settingsFragment"
@@ -52,6 +55,25 @@
         tools:layout="@layout/add_song_to_playlist_bottom_sheet_layout">
         <action
             android:id="@+id/action_addSongToPlaylistDialog_to_addPlaylistFragment"
+            app:destination="@id/addPlaylistFragment" />
+    </dialog>
+    <fragment
+        android:id="@+id/playlistFragment"
+        android:name="com.example.playlistmaker.main.ui.fragment.PlaylistFragment"
+        android:label="PlaylistFragment" >
+        <action
+            android:id="@+id/action_playlistFragment_to_playlistMenuDialog"
+            app:destination="@id/playlistMenuDialog" />
+        <action
+            android:id="@+id/action_playlistFragment_to_audioPlayerFragment"
+            app:destination="@id/audioPlayerFragment" />
+    </fragment>
+    <dialog
+        android:id="@+id/playlistMenuDialog"
+        android:name="com.example.playlistmaker.main.ui.fragment.PlaylistMenuDialog"
+        android:label="PlaylistMenuDialog" >
+        <action
+            android:id="@+id/action_playlistMenuDialog_to_addPlaylistFragment"
             app:destination="@id/addPlaylistFragment" />
     </dialog>
 </navigation>

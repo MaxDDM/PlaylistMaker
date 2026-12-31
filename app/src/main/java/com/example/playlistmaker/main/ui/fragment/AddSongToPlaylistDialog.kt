@@ -89,6 +89,7 @@ class AddSongToPlaylistDialog : BottomSheetDialogFragment() {
                         playlist.playlistId,
                         pictures1.getOrNull(index),
                         playlist.name,
+                        playlist.descr,
                         playlist.tracksCount
                     )
                 }

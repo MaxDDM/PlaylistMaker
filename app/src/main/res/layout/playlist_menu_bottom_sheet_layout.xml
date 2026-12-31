@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="383dp"
+    android:background="@drawable/bottom_sheet_shape">
+
+    <ImageView
+        android:layout_width="50dp"
+        android:layout_height="4dp"
+        android:background="@drawable/add_track_to_playlist_shape"
+        android:src="?attr/TextSingerColor"
+        android:layout_marginTop="8dp"
+        android:layout_gravity="center_horizontal"/>
+    
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="61dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/playlistImageView"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginStart="13dp"
+            android:scaleType="fitXY"
+            app:shapeAppearanceOverlay="@style/RoundedImage"/>
+
+        <TextView
+            android:id="@+id/playlistName"
+            android:layout_width="match_parent"
+            android:layout_height="19dp"
+            android:textSize="16sp"
+            android:textColor="?attr/TextViewTracksColor"
+            android:fontFamily="@font/ys_display_medium"
+            android:layout_marginTop="14dp"
+            android:layout_marginStart="66dp"/>
+
+        <TextView
+            android:id="@+id/playlistTracksCount"
+            android:layout_width="match_parent"
+            android:layout_height="13dp"
+            android:textSize="11sp"
+            android:textColor="?attr/TextSingerColor"
+            android:fontFamily="@font/ys_display_regular"
+            android:layout_marginTop="34dp"
+            android:layout_marginStart="66dp"/>
+
+
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/shareBtn"
+        android:layout_width="match_parent"
+        android:layout_height="61dp"
+        android:textSize="16sp"
+        android:textColor="?attr/TextViewTracksColor"
+        android:fontFamily="@font/ys_display_medium"
+        android:layout_marginTop="8dp"
+        android:text="@string/shareWord"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:clickable="true"
+        />
+
+    <TextView
+        android:id="@+id/editBtn"
+        android:layout_width="match_parent"
+        android:layout_height="61dp"
+        android:textSize="16sp"
+        android:textColor="?attr/TextViewTracksColor"
+        android:fontFamily="@font/ys_display_medium"
+        android:text="@string/editPlaylist"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:clickable="true"
+        />
+
+    <TextView
+        android:id="@+id/deleteBtn"
+        android:layout_width="match_parent"
+        android:layout_height="61dp"
+        android:textSize="16sp"
+        android:textColor="?attr/TextViewTracksColor"
+        android:fontFamily="@font/ys_display_medium"
+        android:text="@string/deletePlaylist"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:clickable="true"
+        />
+</LinearLayout>

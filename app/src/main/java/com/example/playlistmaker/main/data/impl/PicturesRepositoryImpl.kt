@@ -25,4 +25,8 @@ class PicturesRepositoryImpl(val client: PicturesClient) : PicturesRepository {
     override suspend fun getSavedImagesCount(): Int {
         return client.getSavedImagesCount()
     }
+
+    override suspend fun replacePicture(fileName: String, newUri: Uri?) {
+        client.replacePicture(fileName, newUri)
+    }
 }

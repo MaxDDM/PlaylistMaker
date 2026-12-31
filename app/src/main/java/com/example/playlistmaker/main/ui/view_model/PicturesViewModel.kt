@@ -43,4 +43,10 @@ class PicturesViewModel(val interactor: PicturesInteractor) : ViewModel() {
             }
         }
     }
+
+    fun replacePicture(fileName: String, newUri: Uri?) {
+        viewModelScope.launch(Dispatchers.IO) {
+            interactor.replacePicture(fileName, newUri)
+        }
+    }
 }

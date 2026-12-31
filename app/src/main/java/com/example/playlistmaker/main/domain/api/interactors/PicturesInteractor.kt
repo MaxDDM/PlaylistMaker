@@ -9,4 +9,5 @@ interface PicturesInteractor {
     suspend fun deletePicture(name: String)
     suspend fun getPicture(fileName: String): Uri?
     suspend fun getSavedImagesCount(): Int
+    suspend fun replacePicture(fileName: String, newUri: Uri?)
 }
