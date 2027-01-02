@@ -8,6 +8,7 @@ import androidx.lifecycle.asLiveData
 import androidx.lifecycle.liveData
 import androidx.lifecycle.viewModelScope
 import com.example.playlistmaker.main.domain.api.interactors.PicturesInteractor
+import com.example.playlistmaker.main.domain.models.Playlist
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -30,6 +31,13 @@ class PicturesViewModel(val interactor: PicturesInteractor) : ViewModel() {
 
     fun getPicture(fileName: String) = liveData(Dispatchers.IO) {
         emit(interactor.getPicture(fileName))
+    }
+
+    fun getPicturesForPlaylists(playlists: List<Playlist>) = liveData(Dispatchers.IO) {
+        val picturesMap = playlists.associate { playlist ->
+            playlist.playlistId to interactor.getPicture(playlist.playlistId.toString())
+        }
+        emit(picturesMap)
     }
 
     fun getSavedImagesCount() = liveData(Dispatchers.IO) {

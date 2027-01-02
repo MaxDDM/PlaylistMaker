@@ -63,7 +63,7 @@ class AddPlaylistFragment : Fragment(), KoinComponent {
 
             createBtn.text = "Сохранить"
             createBtn.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.blue)
-            createBtn.isClickable = true
+            createBtn.isEnabled = true
 
             addPhotoBtn.setImageURI(playlist.picture)
             nameEditText.setText(playlist.name)
@@ -83,10 +83,10 @@ class AddPlaylistFragment : Fragment(), KoinComponent {
         nameEditText.doAfterTextChanged {
             if (!nameEditText.text.isNullOrEmpty()) {
                 createBtn.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.blue)
-                createBtn.isClickable = true
+                createBtn.isEnabled = true
             } else {
                 createBtn.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.gray)
-                createBtn.isClickable = false
+                createBtn.isEnabled = false
             }
         }
 
@@ -115,7 +115,7 @@ class AddPlaylistFragment : Fragment(), KoinComponent {
         }
 
         backBtn.setOnClickListener {
-            if (nameEditText.text.isNullOrEmpty() && descrEditText.text.isNullOrEmpty() && addPhotoBtn.tag == null) {
+            if (nameEditText.text.isNullOrEmpty() && descrEditText.text.isNullOrEmpty() && addPhotoBtn.tag == null || createBtn.text == "Сохранить") {
                 findNavController().navigateUp()
             } else {
                 invokeDialog()
@@ -126,7 +126,7 @@ class AddPlaylistFragment : Fragment(), KoinComponent {
             viewLifecycleOwner,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    if (nameEditText.text.isNullOrEmpty() && descrEditText.text.isNullOrEmpty() && addPhotoBtn.tag == null) {
+                    if (nameEditText.text.isNullOrEmpty() && descrEditText.text.isNullOrEmpty() && addPhotoBtn.tag == null || createBtn.text == "Сохранить") {
                         findNavController().navigateUp()
                     } else {
                         invokeDialog()

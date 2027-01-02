@@ -28,6 +28,7 @@ import com.example.playlistmaker.search.ui.common.adapter.track_adapter.TrackAda
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.gson.Gson
+import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -38,11 +39,11 @@ import kotlin.math.roundToLong
 
 class PlaylistFragment : Fragment(), KoinComponent {
     val playlistsViewModel: PlaylistsViewModel by viewModel()
-
     val gson : Gson by inject()
     private lateinit var playlist: PlaylistForRecyclerView
     private lateinit var recyclerView: RecyclerView
     private lateinit var info: TextView
+    private lateinit var noTracksTextView: TextView
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_playlist, container, false)
@@ -59,19 +60,9 @@ class PlaylistFragment : Fragment(), KoinComponent {
         info = view.findViewById(R.id.addInfo)
         val shareBtn = view.findViewById<ImageButton>(R.id.shareButton)
         val menuBtn = view.findViewById<ImageButton>(R.id.menu)
+        noTracksTextView = view.findViewById(R.id.noTracksTextView)
         val bottomSheet = view.findViewById<LinearLayout>(R.id.bottom_sheet)
         val behavior = BottomSheetBehavior.from(bottomSheet)
-
-        val savedStateHandle = findNavController().currentBackStackEntry?.savedStateHandle
-        savedStateHandle?.getLiveData<String>("PLAYLIST")?.observe(viewLifecycleOwner) { result ->
-            val updatedPlaylist = gson.fromJson(result, PlaylistForRecyclerView::class.java)
-
-            playlistPic.setImageURI(updatedPlaylist.picture)
-            name.text = updatedPlaylist.name
-            descr.text = updatedPlaylist.descr
-
-            savedStateHandle.remove<String>("PLAYLIST")
-        }
 
         val topMarginPx = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_DIP, 550f, resources.displayMetrics
@@ -86,8 +77,18 @@ class PlaylistFragment : Fragment(), KoinComponent {
             behavior.state = BottomSheetBehavior.STATE_COLLAPSED
         }
 
-
         playlist = gson.fromJson(arguments?.getString("PLAYLIST"), PlaylistForRecyclerView::class.java)
+
+        val savedStateHandle = findNavController().currentBackStackEntry?.savedStateHandle
+        savedStateHandle?.getLiveData<String>("PLAYLIST")?.observe(viewLifecycleOwner) { result ->
+            playlist = gson.fromJson(result, PlaylistForRecyclerView::class.java)
+
+            playlistPic.setImageURI(playlist.picture)
+            name.text = playlist.name
+            descr.text = playlist.descr
+
+            savedStateHandle.remove<String>("PLAYLIST")
+        }
 
         name.text = playlist.name
 
@@ -156,24 +157,36 @@ class PlaylistFragment : Fragment(), KoinComponent {
 
             info.text = "${(length / 60_000.0).roundToLong()} минут \u00B7 ${tracks.size} треков"
 
-            recyclerView.adapter = TrackAdapter(tracks,
-                onItemClick = { clickedTrack ->
-                    val jsonString = gson.toJson(clickedTrack)
+            if (tracks.isNullOrEmpty()) {
+                noTracksTextView.visibility = View.VISIBLE
+                recyclerView.visibility = View.GONE
+            } else {
+                noTracksTextView.visibility = View.GONE
+                recyclerView.visibility = View.VISIBLE
 
-                    findNavController().navigate(
-                        R.id.action_playlistFragment_to_audioPlayerFragment,
-                        AudioPlayerFragment.createArgs(jsonString)
-                    )
-                },
-                onItemLongClick = { clickedTrack ->
-                    MaterialAlertDialogBuilder(requireContext())
-                        .setTitle("Хотите удалить трек?")
-                        .setNeutralButton("НЕТ") { dialog, which -> }
-                        .setPositiveButton("ДА") { dialog, which ->
-                            playlistsViewModel.deleteTrackFromPlaylistTable(playlist.id, clickedTrack.trackId)
-                        }
-                        .show()
-                })
+                recyclerView.adapter = TrackAdapter(
+                    tracks,
+                    onItemClick = { clickedTrack ->
+                        val jsonString = gson.toJson(clickedTrack)
+
+                        findNavController().navigate(
+                            R.id.action_playlistFragment_to_audioPlayerFragment,
+                            AudioPlayerFragment.createArgs(jsonString)
+                        )
+                    },
+                    onItemLongClick = { clickedTrack ->
+                        MaterialAlertDialogBuilder(requireContext())
+                            .setTitle("Хотите удалить трек?")
+                            .setNeutralButton("НЕТ") { dialog, which -> }
+                            .setPositiveButton("ДА") { dialog, which ->
+                                playlistsViewModel.deleteTrackFromPlaylistTable(
+                                    playlist.id,
+                                    clickedTrack.trackId
+                                )
+                            }
+                            .show()
+                    })
+            }
         }
     }
 }

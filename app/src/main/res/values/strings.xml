@@ -39,4 +39,5 @@
     <string name="shareWord">Поделиться</string>
     <string name="editPlaylist">Редактировать информацию</string>
     <string name="deletePlaylist">Удалить плейлист</string>
+    <string name="no_tracks_in_playlist">В плейлист не добавлено ни одного трека</string>
 </resources>

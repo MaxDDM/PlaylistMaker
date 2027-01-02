@@ -41,17 +41,13 @@ class PicturesClientImpl(val context: Context) : PicturesClient {
             storageDir.mkdirs()
         }
         val destinationFile = File(storageDir, fileName)
-
-        if (destinationFile.exists()) {
-            destinationFile.delete()
-        }
         writeUriToFile(newUri, destinationFile)
     }
 
     private fun writeUriToFile(uri: Uri?, destinationFile: File) {
         try {
             if (uri == null) {
-                destinationFile.createNewFile()
+                FileOutputStream(destinationFile).close()
             } else {
                 context.contentResolver.openInputStream(uri)?.use { inputStream ->
                     FileOutputStream(destinationFile).use { outputStream ->
@@ -87,16 +83,16 @@ class PicturesClientImpl(val context: Context) : PicturesClient {
             fileToDelete.delete()
         }
 
-        val files = storageDir.listFiles() ?: return
+        val remainingFiles = storageDir.listFiles()
+            ?.filter { it.isFile }
+            ?.sortedBy { it.nameWithoutExtension.toIntOrNull() ?: Int.MAX_VALUE }
+            ?: return
 
-        for (file in files) {
-            if (file.isFile) {
-                file.delete()
+        remainingFiles.forEachIndexed { index, file ->
+            val targetFile = File(storageDir, index.toString())
+            if (file.name != targetFile.name) {
+                file.renameTo(targetFile)
             }
-        }
-
-        for (file in files) {
-            storePicture(file.toUri())
         }
     }
 

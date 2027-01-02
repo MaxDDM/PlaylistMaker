@@ -12,6 +12,8 @@ import android.widget.TextView
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.MediatorLiveData
+import androidx.lifecycle.map
+import androidx.lifecycle.switchMap
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -93,41 +95,31 @@ class PlaylistsFragment : Fragment(), KoinComponent {
     }
 
     private fun setupRecyclerView() {
-        val combinedData = MediatorLiveData<Pair<List<Playlist>?, List<Uri?>?>>().apply {
-            var lastPlaylists: List<Playlist>? = null
-            var lastPictures: List<Uri?>? = null
-
-            addSource(playlistsViewModel.playlists) { playlists ->
-                lastPlaylists = playlists
-                value = Pair(lastPlaylists, lastPictures)
+        playlistsViewModel.playlists.switchMap { playlists ->
+            picturesViewModel.getPicturesForPlaylists(playlists).map { picturesMap ->
+                playlists to picturesMap
             }
-
-            addSource(picturesViewModel.pictures) { pictures ->
-                lastPictures = pictures as List<Uri?>?
-                value = Pair(lastPlaylists, lastPictures)
-            }
-        }
-
-        combinedData.observe(viewLifecycleOwner) { (playlists, pictures) ->
-            if (playlists == null || pictures == null) return@observe
-
-            val pictures1 = pictures.reversed()
+        }.observe(viewLifecycleOwner) { (playlists, picturesMap) ->
             if (playlists.isNotEmpty()) {
                 recyclerView.visibility = View.VISIBLE
                 noPlaylistsPic.visibility = View.GONE
                 noPlaylistsText.visibility = View.GONE
 
-                val playlistsList = playlists.mapIndexed { index, playlist ->
+                val playlistsList = playlists.map { playlist ->
                     PlaylistForRecyclerView(
                         playlist.playlistId,
-                        pictures1.getOrNull(index),
+                        picturesMap[playlist.playlistId],
                         playlist.name,
                         playlist.descr,
                         playlist.tracksCount
                     )
                 }
+
                 recyclerView.adapter = PlaylistsAdapter(playlistsList, R.layout.playlist_view) { clickedPlaylist ->
-                    findNavController().navigate(R.id.action_mediaFragment_to_playlistFragment, bundleOf("PLAYLIST" to gson.toJson(clickedPlaylist)))
+                    findNavController().navigate(
+                        R.id.action_mediaFragment_to_playlistFragment,
+                        bundleOf("PLAYLIST" to gson.toJson(clickedPlaylist))
+                    )
                 }
             } else {
                 recyclerView.visibility = View.GONE

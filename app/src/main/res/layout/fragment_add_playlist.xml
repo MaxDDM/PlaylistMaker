@@ -95,6 +95,6 @@
         android:fontFamily="@font/ys_display_medium"
         android:text="@string/create"
         android:textAllCaps="false"
-        android:clickable="false"/>
+        android:enabled="false"/>
 
 </FrameLayout>

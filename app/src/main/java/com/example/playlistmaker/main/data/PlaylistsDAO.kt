@@ -50,7 +50,7 @@ interface PlaylistsDAO {
         return deletedRows
     }
 
-    @Query("SELECT * FROM playlist_tracks_table WHERE playlistId = :playlistId")
+    @Query("SELECT * FROM playlist_tracks_table WHERE playlistId = :playlistId ORDER BY addedAt DESC")
     fun getTracksForPlaylist(playlistId: Int): Flow<List<PlaylistTrackEntity>>
 
     @Query("SELECT COUNT(*) FROM playlist_tracks_table WHERE playlistId = :playlistId")

@@ -21,12 +21,13 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.gson.Gson
+import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 class PlaylistMenuDialog : BottomSheetDialogFragment(), KoinComponent {
-    val playlistsViewModel: PlaylistsViewModel by viewModel()
+    val playlistsViewModel: PlaylistsViewModel by activityViewModel()
     val gson : Gson by inject()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
@@ -74,6 +75,7 @@ class PlaylistMenuDialog : BottomSheetDialogFragment(), KoinComponent {
                             "В этом плейлисте нет списка треков, которым можно поделиться",
                             Toast.LENGTH_LONG
                         ).show()
+                        findNavController().navigateUp()
                         return
                     }
 
@@ -89,6 +91,7 @@ class PlaylistMenuDialog : BottomSheetDialogFragment(), KoinComponent {
                         putExtra(Intent.EXTRA_TEXT, message.toString())
                     }
 
+                    findNavController().navigateUp()
                     startActivity(Intent.createChooser(shareIntent, "Поделиться плейлистом"))
                 }
             }
@@ -101,20 +104,25 @@ class PlaylistMenuDialog : BottomSheetDialogFragment(), KoinComponent {
         }
 
         deleteBtn.setOnClickListener {
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Хотите удалить плейлист «${playlist.name}»?")
-                .setNeutralButton("НЕТ") { dialog, which -> findNavController().navigateUp() }
+            val navController = findNavController()
+            val viewModel = playlistsViewModel
+            val currentPlaylist = playlist
+
+            navController.navigateUp()
+            MaterialAlertDialogBuilder(requireActivity())
+                .setTitle("Хотите удалить плейлист «${currentPlaylist.name}»?")
+                .setNeutralButton("НЕТ") { dialog, which -> navController.navigateUp() }
                 .setPositiveButton("ДА") { dialog, which ->
-                    playlistsViewModel.deletePlaylist(
+                    viewModel.deletePlaylist(
                         Playlist(
-                            playlist.id,
-                            playlist.name,
-                            playlist.descr,
-                            playlist.tracksCount
+                            currentPlaylist.id,
+                            currentPlaylist.name,
+                            currentPlaylist.descr,
+                            currentPlaylist.tracksCount
                         )
                     )
 
-                    findNavController().popBackStack(R.id.mediaFragment, false)
+                    navController.navigateUp()
                 }
                 .show()
         }
