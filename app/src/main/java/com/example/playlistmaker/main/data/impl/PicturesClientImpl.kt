@@ -10,14 +10,14 @@ import java.io.File
 import java.io.FileOutputStream
 
 class PicturesClientImpl(val context: Context) : PicturesClient {
-    override suspend fun storePicture(uri: Uri?) {
+    override suspend fun storePicture(uri: Uri?, id: Long) {
         val storageDir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: return
 
         if (!storageDir.exists()) {
             storageDir.mkdirs()
         }
 
-        val destinationFile = File(storageDir, getSavedImagesCount().toString())
+        val destinationFile = File(storageDir, id.toString())
 
         try {
             val uriToSave = uri
@@ -32,6 +32,31 @@ class PicturesClientImpl(val context: Context) : PicturesClient {
             }
         } catch (e: Exception) {
             return
+        }
+    }
+
+    override suspend fun replacePicture(fileName: String, newUri: Uri?) {
+        val storageDir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: return
+        if (!storageDir.exists()) {
+            storageDir.mkdirs()
+        }
+        val destinationFile = File(storageDir, fileName)
+        writeUriToFile(newUri, destinationFile)
+    }
+
+    private fun writeUriToFile(uri: Uri?, destinationFile: File) {
+        try {
+            if (uri == null) {
+                FileOutputStream(destinationFile).close()
+            } else {
+                context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                    FileOutputStream(destinationFile).use { outputStream ->
+                        inputStream.copyTo(outputStream)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
@@ -56,18 +81,6 @@ class PicturesClientImpl(val context: Context) : PicturesClient {
 
         if (fileToDelete.exists() && fileToDelete.isFile) {
             fileToDelete.delete()
-        }
-
-        val files = storageDir.listFiles() ?: return
-
-        for (file in files) {
-            if (file.isFile) {
-                file.delete()
-            }
-        }
-
-        for (file in files) {
-            storePicture(file.toUri())
         }
     }
 

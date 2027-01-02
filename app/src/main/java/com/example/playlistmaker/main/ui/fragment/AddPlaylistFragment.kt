@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,15 +22,21 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.activity.OnBackPressedCallback
 import com.example.playlistmaker.main.data.impl.PlaylistsEntity
 import com.example.playlistmaker.main.domain.models.Playlist
+import com.example.playlistmaker.main.ui.common.adapter.playlists_recycler_view.PlaylistForRecyclerView
 import com.example.playlistmaker.main.ui.view_model.PicturesViewModel
 import com.example.playlistmaker.main.ui.view_model.PlaylistsViewModel
+import com.google.gson.Gson
 import org.koin.androidx.viewmodel.ext.android.viewModel
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
-class AddPlaylistFragment : Fragment() {
+class AddPlaylistFragment : Fragment(), KoinComponent {
 
     private val picturesViewModel: PicturesViewModel by viewModel()
 
     private val playlistsViewModel: PlaylistsViewModel by viewModel()
+
+    val gson : Gson by inject()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
@@ -39,6 +46,7 @@ class AddPlaylistFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val header = view.findViewById<TextView>(R.id.header)
         val nameInputLayout = view.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.nameInputLayout)
         val nameEditText = view.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.nameEditText)
         val descrInputLayout = view.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.descrInputLayout)
@@ -46,6 +54,21 @@ class AddPlaylistFragment : Fragment() {
         val addPhotoBtn = view.findViewById<ImageButton>(R.id.add_photo_btn)
         val backBtn = view.findViewById<ImageButton>(R.id.backBtn)
         val createBtn = view.findViewById<Button>(R.id.create_playlist_btn)
+
+        var playlist = PlaylistForRecyclerView(0, null, "", "", 0)
+        if (arguments != null && !requireArguments().isEmpty) {
+            playlist = gson.fromJson(arguments?.getString("PLAYLIST"), PlaylistForRecyclerView::class.java)
+
+            header.text = "Редактировать"
+
+            createBtn.text = "Сохранить"
+            createBtn.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.blue)
+            createBtn.isEnabled = true
+
+            addPhotoBtn.setImageURI(playlist.picture)
+            nameEditText.setText(playlist.name)
+            descrEditText.setText(playlist.descr)
+        }
 
         nameEditText.setOnFocusChangeListener { _, hasFocus ->
             if (hasFocus) {
@@ -60,10 +83,10 @@ class AddPlaylistFragment : Fragment() {
         nameEditText.doAfterTextChanged {
             if (!nameEditText.text.isNullOrEmpty()) {
                 createBtn.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.blue)
-                createBtn.isClickable = true
+                createBtn.isEnabled = true
             } else {
                 createBtn.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.gray)
-                createBtn.isClickable = false
+                createBtn.isEnabled = false
             }
         }
 
@@ -92,7 +115,7 @@ class AddPlaylistFragment : Fragment() {
         }
 
         backBtn.setOnClickListener {
-            if (nameEditText.text.isNullOrEmpty() && descrEditText.text.isNullOrEmpty() && addPhotoBtn.tag == null) {
+            if (nameEditText.text.isNullOrEmpty() && descrEditText.text.isNullOrEmpty() && addPhotoBtn.tag == null || createBtn.text == "Сохранить") {
                 findNavController().navigateUp()
             } else {
                 invokeDialog()
@@ -103,7 +126,7 @@ class AddPlaylistFragment : Fragment() {
             viewLifecycleOwner,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    if (nameEditText.text.isNullOrEmpty() && descrEditText.text.isNullOrEmpty() && addPhotoBtn.tag == null) {
+                    if (nameEditText.text.isNullOrEmpty() && descrEditText.text.isNullOrEmpty() && addPhotoBtn.tag == null || createBtn.text == "Сохранить") {
                         findNavController().navigateUp()
                     } else {
                         invokeDialog()
@@ -113,22 +136,27 @@ class AddPlaylistFragment : Fragment() {
         )
 
         createBtn.setOnClickListener {
-            if (addPhotoBtn.tag != null) {
-                picturesViewModel.storePicture(addPhotoBtn.tag as Uri)
-            } else {
-                picturesViewModel.storePicture(null)
-            }
-
-            playlistsViewModel.insertNewPlaylist(
-                Playlist(
-                    0,
-                    nameEditText.text.toString(),
-                    0
-                )
-            ).observe(viewLifecycleOwner) { flag ->
-                if (flag) {
-                    findNavController().navigateUp()
+            if (createBtn.text == "Создать") {
+                playlistsViewModel.insertNewPlaylist(
+                    Playlist(
+                        0,
+                        nameEditText.text.toString(),
+                        descrEditText.text.toString(),
+                        0
+                    )
+                ).observe(viewLifecycleOwner) { id ->
+                    picturesViewModel.storePicture(if(addPhotoBtn.tag != null) addPhotoBtn?.tag as Uri else null, id).observe(viewLifecycleOwner) { flag ->
+                        if (flag) {
+                            findNavController().navigateUp()
+                        }
+                    }
                 }
+            } else {
+                picturesViewModel.replacePicture((playlist.id).toString(), addPhotoBtn.tag as Uri)
+                playlistsViewModel.updatePlaylist(Playlist(playlist.id, nameEditText.text.toString(), descrEditText.text.toString(), playlist.tracksCount))
+
+                findNavController().previousBackStackEntry?.savedStateHandle?.set("PLAYLIST", gson.toJson(PlaylistForRecyclerView(playlist.id, addPhotoBtn.tag as Uri, nameEditText.text.toString(), descrEditText.text.toString(), playlist.tracksCount)))
+                findNavController().navigateUp()
             }
         }
     }

@@ -47,19 +47,19 @@ class SearchFragment : Fragment() {
 
     private var currentText = ""
     private lateinit var trackRecyclerView : RecyclerView
-    private var trackAdapter = TrackAdapter(listOf()) { track ->
+    private var trackAdapter = TrackAdapter(listOf(), onItemClick = { track ->
         if (clickDebounce()) {
             historyViewModel.addTrackToHistory(track)
             trackHistoryAdapter.notifyDataSetChanged()
 
             goToAudioPlayer(track)
         }
-    }
-    private var trackHistoryAdapter = TrackAdapter(listOf()) { track ->
+    })
+    private var trackHistoryAdapter = TrackAdapter(listOf(), onItemClick = { track ->
         if (clickDebounce()) {
             goToAudioPlayer(track)
         }
-    }
+    })
     private lateinit var listener: SharedPreferences.OnSharedPreferenceChangeListener
     private lateinit var searchField: EditText
     private lateinit var progressBar: ProgressBar

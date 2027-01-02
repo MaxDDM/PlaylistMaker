@@ -6,8 +6,12 @@ import kotlinx.coroutines.flow.Flow
 class PlaylistsClientImpl(val database: PlaylistsDatabase) : PlaylistsClient {
     private val dao = database.getPlaylistsTracksDao()
 
-    override suspend fun insertNewPlaylist(playlist: PlaylistsEntity) {
-        dao.insertNewPlaylist(playlist)
+    override suspend fun insertNewPlaylist(playlist: PlaylistsEntity): Long {
+        return dao.insertNewPlaylist(playlist)
+    }
+
+    override suspend fun updatePlaylist(playlist: PlaylistsEntity) {
+        dao.updatePlaylist(playlist)
     }
 
     override fun getPlaylists(): Flow<List<PlaylistsEntity>> {
@@ -35,7 +39,7 @@ class PlaylistsClientImpl(val database: PlaylistsDatabase) : PlaylistsClient {
     }
 
     override suspend fun deleteTrackFromPlaylistTable(playlistId: Int, trackId: String): Int {
-        return dao.deleteTrackFromPlaylistTable(playlistId, trackId)
+        return dao.deleteTrackAndUpdateCount(playlistId, trackId)
     }
 
     override fun getTracksForPlaylist(playlistId: Int): Flow<List<PlaylistTrackEntity>> {

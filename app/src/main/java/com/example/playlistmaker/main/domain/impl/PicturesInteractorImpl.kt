@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 
 class PicturesInteractorImpl(val repository: PicturesRepository) : PicturesInteractor {
-    override suspend fun storePicture(uri: Uri?) {
-        repository.storePicture(uri)
+    override suspend fun storePicture(uri: Uri?, id: Long) {
+        repository.storePicture(uri, id)
     }
 
     override fun getPictures(): Flow<List<Uri?>> {
@@ -26,5 +26,9 @@ class PicturesInteractorImpl(val repository: PicturesRepository) : PicturesInter
 
     override suspend fun getSavedImagesCount(): Int {
         return repository.getSavedImagesCount()
+    }
+
+    override suspend fun replacePicture(fileName: String, newUri: Uri?) {
+        repository.replacePicture(fileName, newUri)
     }
 }

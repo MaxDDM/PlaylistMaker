@@ -4,7 +4,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.playlistmaker.search.domain.models.Track
 
-class TrackAdapter(private var tracks: List<Track>?, private val onItemClick: (Track) -> Unit) : RecyclerView.Adapter<TrackViewHolder>() {
+class TrackAdapter(private var tracks: List<Track>?, private val onItemClick: (Track) -> Unit, private val onItemLongClick: ((Track) -> Unit)? = null) : RecyclerView.Adapter<TrackViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TrackViewHolder {
         return TrackViewHolder(parent)
@@ -14,6 +14,11 @@ class TrackAdapter(private var tracks: List<Track>?, private val onItemClick: (T
         holder.bind(tracks!!.get(position))
 
         holder.itemView.setOnClickListener { onItemClick(tracks!!.get(position)) }
+
+        holder.itemView.setOnLongClickListener {
+            onItemLongClick?.invoke(tracks!!.get(position))
+            true
+        }
     }
 
     override fun getItemCount(): Int {

@@ -1,5 +1,6 @@
 package com.example.playlistmaker.main.di
 
+import android.net.Uri
 import com.example.playlistmaker.main.data.impl.SearchHistoryRepositoryImpl
 import com.example.playlistmaker.main.domain.api.interactors.SearchHistoryInteractor
 import com.example.playlistmaker.main.domain.api.repositories.SearchHistoryRepository
@@ -27,6 +28,7 @@ import com.example.playlistmaker.main.domain.api.repositories.TracksRepository
 import com.example.playlistmaker.main.domain.impl.PicturesInteractorImpl
 import com.example.playlistmaker.main.domain.impl.PlaylistsInteractorImpl
 import com.example.playlistmaker.main.domain.impl.TracksInteractorImpl
+import com.example.playlistmaker.main.ui.common.type_adapters.UriTypeAdapter
 import com.example.playlistmaker.main.ui.view_model.FavouritesViewModel
 import com.example.playlistmaker.main.ui.view_model.HistoryViewModel
 import com.example.playlistmaker.main.ui.view_model.PicturesViewModel
@@ -34,6 +36,7 @@ import com.example.playlistmaker.main.ui.view_model.PlaylistsViewModel
 import com.example.playlistmaker.search.domain.models.Track
 import com.example.playlistmaker.settings.data.StorageClient
 import com.example.playlistmaker.settings.data.storage.PrefsStorageClient
+import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.viewmodel.dsl.viewModel
@@ -111,4 +114,10 @@ val mainModule = module {
     factory {
         PicturesInteractorImpl(get())
     } bind PicturesInteractor::class
+
+    factory {
+        GsonBuilder()
+            .registerTypeAdapter(Uri::class.java, UriTypeAdapter())
+            .create()
+    }
 }
