@@ -12,8 +12,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 
 class PlaylistsInteractorImpl(val repository: PlaylistsRepository) : PlaylistsInteractor {
-    override suspend fun insertNewPlaylist(playlist: Playlist) {
-        repository.insertNewPlaylist(playlist)
+    override suspend fun insertNewPlaylist(playlist: Playlist): Long {
+        return repository.insertNewPlaylist(playlist)
     }
 
     override suspend fun updatePlaylist(playlist: Playlist) {

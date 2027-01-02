@@ -7,7 +7,7 @@ import com.example.playlistmaker.main.data.impl.TrackEntity
 import kotlinx.coroutines.flow.Flow
 
 interface PlaylistsClient {
-    suspend fun insertNewPlaylist(playlist: PlaylistsEntity)
+    suspend fun insertNewPlaylist(playlist: PlaylistsEntity): Long
     suspend fun updatePlaylist(playlist: PlaylistsEntity)
     fun getPlaylists(): Flow<List<PlaylistsEntity>>
     suspend fun deletePlaylist(playlist: PlaylistsEntity)

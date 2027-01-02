@@ -8,7 +8,7 @@ import com.example.playlistmaker.search.domain.models.Track
 import kotlinx.coroutines.flow.Flow
 
 interface PlaylistsRepository {
-    suspend fun insertNewPlaylist(playlist: Playlist)
+    suspend fun insertNewPlaylist(playlist: Playlist): Long
     suspend fun updatePlaylist(playlist: Playlist)
     fun getPlaylists(): Flow<List<Playlist>>
     suspend fun deletePlaylist(playlist: Playlist)

@@ -17,10 +17,9 @@ class PicturesViewModel(val interactor: PicturesInteractor) : ViewModel() {
     private val _pictures = MutableLiveData<List<Uri?>>()
     val pictures: LiveData<List<Uri?>> = _pictures
 
-    fun storePicture(uri: Uri?) {
-        viewModelScope.launch(Dispatchers.IO) {
-            interactor.storePicture(uri)
-        }
+    fun storePicture(uri: Uri?, id: Long) = liveData(Dispatchers.IO) {
+        interactor.storePicture(uri, id)
+        emit(true)
     }
 
     fun deletePicture(name: String) {
@@ -35,7 +34,7 @@ class PicturesViewModel(val interactor: PicturesInteractor) : ViewModel() {
 
     fun getPicturesForPlaylists(playlists: List<Playlist>) = liveData(Dispatchers.IO) {
         val picturesMap = playlists.associate { playlist ->
-            playlist.playlistId to interactor.getPicture(playlist.playlistId.toString())
+            playlist.playlistId to interactor.getPicture((playlist.playlistId).toString())
         }
         emit(picturesMap)
     }

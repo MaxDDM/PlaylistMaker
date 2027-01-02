@@ -10,14 +10,14 @@ import java.io.File
 import java.io.FileOutputStream
 
 class PicturesClientImpl(val context: Context) : PicturesClient {
-    override suspend fun storePicture(uri: Uri?) {
+    override suspend fun storePicture(uri: Uri?, id: Long) {
         val storageDir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: return
 
         if (!storageDir.exists()) {
             storageDir.mkdirs()
         }
 
-        val destinationFile = File(storageDir, getSavedImagesCount().toString())
+        val destinationFile = File(storageDir, id.toString())
 
         try {
             val uriToSave = uri
@@ -81,18 +81,6 @@ class PicturesClientImpl(val context: Context) : PicturesClient {
 
         if (fileToDelete.exists() && fileToDelete.isFile) {
             fileToDelete.delete()
-        }
-
-        val remainingFiles = storageDir.listFiles()
-            ?.filter { it.isFile }
-            ?.sortedBy { it.nameWithoutExtension.toIntOrNull() ?: Int.MAX_VALUE }
-            ?: return
-
-        remainingFiles.forEachIndexed { index, file ->
-            val targetFile = File(storageDir, index.toString())
-            if (file.name != targetFile.name) {
-                file.renameTo(targetFile)
-            }
         }
     }
 

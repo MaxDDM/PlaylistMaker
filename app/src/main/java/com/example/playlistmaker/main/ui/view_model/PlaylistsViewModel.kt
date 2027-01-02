@@ -18,8 +18,7 @@ class PlaylistsViewModel(val interactor: PlaylistsInteractor) : ViewModel() {
     val playlists: LiveData<List<Playlist>> = interactor.getPlaylists().asLiveData()
 
     fun insertNewPlaylist(playlist: Playlist) = liveData(Dispatchers.IO) {
-        interactor.insertNewPlaylist(playlist)
-        emit(true)
+        emit(interactor.insertNewPlaylist(playlist))
     }
 
     fun deletePlaylist(playlist: Playlist) {

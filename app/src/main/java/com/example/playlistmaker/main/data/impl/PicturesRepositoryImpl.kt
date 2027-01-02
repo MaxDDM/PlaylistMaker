@@ -6,8 +6,8 @@ import com.example.playlistmaker.main.domain.api.repositories.PicturesRepository
 import kotlinx.coroutines.flow.Flow
 
 class PicturesRepositoryImpl(val client: PicturesClient) : PicturesRepository {
-    override suspend fun storePicture(uri: Uri?) {
-        client.storePicture(uri)
+    override suspend fun storePicture(uri: Uri?, id: Long) {
+        client.storePicture(uri, id)
     }
 
     override fun getPictures(): Flow<List<Uri?>> {

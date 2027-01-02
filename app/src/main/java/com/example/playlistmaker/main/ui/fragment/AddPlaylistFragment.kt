@@ -137,12 +137,6 @@ class AddPlaylistFragment : Fragment(), KoinComponent {
 
         createBtn.setOnClickListener {
             if (createBtn.text == "Создать") {
-                if (addPhotoBtn.tag != null) {
-                    picturesViewModel.storePicture(addPhotoBtn.tag as Uri)
-                } else {
-                    picturesViewModel.storePicture(null)
-                }
-
                 playlistsViewModel.insertNewPlaylist(
                     Playlist(
                         0,
@@ -150,13 +144,15 @@ class AddPlaylistFragment : Fragment(), KoinComponent {
                         descrEditText.text.toString(),
                         0
                     )
-                ).observe(viewLifecycleOwner) { flag ->
-                    if (flag) {
-                        findNavController().navigateUp()
+                ).observe(viewLifecycleOwner) { id ->
+                    picturesViewModel.storePicture(if(addPhotoBtn.tag != null) addPhotoBtn?.tag as Uri else null, id).observe(viewLifecycleOwner) { flag ->
+                        if (flag) {
+                            findNavController().navigateUp()
+                        }
                     }
                 }
             } else {
-                picturesViewModel.replacePicture(playlist.id.toString(), addPhotoBtn.tag as Uri)
+                picturesViewModel.replacePicture((playlist.id).toString(), addPhotoBtn.tag as Uri)
                 playlistsViewModel.updatePlaylist(Playlist(playlist.id, nameEditText.text.toString(), descrEditText.text.toString(), playlist.tracksCount))
 
                 findNavController().previousBackStackEntry?.savedStateHandle?.set("PLAYLIST", gson.toJson(PlaylistForRecyclerView(playlist.id, addPhotoBtn.tag as Uri, nameEditText.text.toString(), descrEditText.text.toString(), playlist.tracksCount)))

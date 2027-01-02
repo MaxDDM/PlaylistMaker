@@ -9,8 +9,8 @@ import kotlinx.coroutines.flow.map
 
 class PlaylistsRepositoryImpl(val client: PlaylistsClient) : PlaylistsRepository {
 
-    override suspend fun insertNewPlaylist(playlist: Playlist) {
-        client.insertNewPlaylist(PlaylistsEntity(playlist.playlistId, playlist.name, playlist.descr, playlist.tracksCount))
+    override suspend fun insertNewPlaylist(playlist: Playlist): Long {
+        return client.insertNewPlaylist(PlaylistsEntity(playlist.playlistId, playlist.name, playlist.descr, playlist.tracksCount))
     }
 
     override suspend fun updatePlaylist(playlist: Playlist) {

@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.Flow
 class PlaylistsClientImpl(val database: PlaylistsDatabase) : PlaylistsClient {
     private val dao = database.getPlaylistsTracksDao()
 
-    override suspend fun insertNewPlaylist(playlist: PlaylistsEntity) {
-        dao.insertNewPlaylist(playlist)
+    override suspend fun insertNewPlaylist(playlist: PlaylistsEntity): Long {
+        return dao.insertNewPlaylist(playlist)
     }
 
     override suspend fun updatePlaylist(playlist: PlaylistsEntity) {

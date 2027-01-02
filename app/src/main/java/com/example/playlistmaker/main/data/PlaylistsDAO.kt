@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface PlaylistsDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertNewPlaylist(playlist: PlaylistsEntity)
+    suspend fun insertNewPlaylist(playlist: PlaylistsEntity): Long
     @Update
     suspend fun updatePlaylist(playlist: PlaylistsEntity)
     @Query("SELECT * FROM playlists_entity ORDER BY playlistId DESC")

@@ -15,6 +15,7 @@ import androidx.navigation.fragment.findNavController
 import com.example.playlistmaker.R
 import com.example.playlistmaker.main.domain.models.Playlist
 import com.example.playlistmaker.main.ui.common.adapter.playlists_recycler_view.PlaylistForRecyclerView
+import com.example.playlistmaker.main.ui.view_model.PicturesViewModel
 import com.example.playlistmaker.main.ui.view_model.PlaylistsViewModel
 import com.example.playlistmaker.search.domain.models.Track
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -28,6 +29,7 @@ import org.koin.core.component.inject
 
 class PlaylistMenuDialog : BottomSheetDialogFragment(), KoinComponent {
     val playlistsViewModel: PlaylistsViewModel by activityViewModel()
+    val picturesViewModel: PicturesViewModel by activityViewModel()
     val gson : Gson by inject()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
@@ -105,7 +107,8 @@ class PlaylistMenuDialog : BottomSheetDialogFragment(), KoinComponent {
 
         deleteBtn.setOnClickListener {
             val navController = findNavController()
-            val viewModel = playlistsViewModel
+            val plViewModel = playlistsViewModel
+            val pcViewModel = picturesViewModel
             val currentPlaylist = playlist
 
             navController.navigateUp()
@@ -113,7 +116,7 @@ class PlaylistMenuDialog : BottomSheetDialogFragment(), KoinComponent {
                 .setTitle("Хотите удалить плейлист «${currentPlaylist.name}»?")
                 .setNeutralButton("НЕТ") { dialog, which -> navController.navigateUp() }
                 .setPositiveButton("ДА") { dialog, which ->
-                    viewModel.deletePlaylist(
+                    plViewModel.deletePlaylist(
                         Playlist(
                             currentPlaylist.id,
                             currentPlaylist.name,
@@ -121,6 +124,8 @@ class PlaylistMenuDialog : BottomSheetDialogFragment(), KoinComponent {
                             currentPlaylist.tracksCount
                         )
                     )
+
+                    pcViewModel.deletePicture((currentPlaylist.id).toString())
 
                     navController.navigateUp()
                 }
